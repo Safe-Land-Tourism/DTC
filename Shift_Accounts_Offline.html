@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<title>Shift Accounts</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{--bg:#f4f6f8;--card:#fff;--tx:#161a1f;--mut:#667085;--pri:#0f766e;--onpri:#fff;--bd:#e3e7ec;--bad:#b42318;--inp:#fff;--tag:#fef3c7;--tagx:#92400e;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1317;--card:#1a2027;--tx:#eef1f4;--mut:#98a2b3;--pri:#2dd4bf;--onpri:#06201c;--bd:#2b333c;--bad:#f97066;--inp:#11161b;--tag:#3b2f0b;--tagx:#fcd34d;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1317;--card:#1a2027;--tx:#eef1f4;--mut:#98a2b3;--pri:#2dd4bf;--onpri:#06201c;--bd:#2b333c;--bad:#f97066;--inp:#11161b;--tag:#3b2f0b;--tagx:#fcd34d;color-scheme:dark}
+*{box-sizing:border-box} [hidden]{display:none!important}
+html,body{margin:0} body{background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:12px;max-width:620px;margin:0 auto}
+h1{font-size:21px;margin:4px 0 12px}.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:13px;margin-bottom:12px}
+.row{display:flex;gap:8px;align-items:center}.sum{display:grid;grid-template-columns:1fr 1fr;gap:8px}.sum>div{background:var(--bg);border-radius:10px;padding:9px 10px;min-width:0}.sum small{display:block;color:var(--mut);font-size:12px}.sum b{font-size:17px;overflow-wrap:anywhere}.sum .net{grid-column:1/-1;background:var(--pri);color:var(--onpri)}.net small{color:var(--onpri);opacity:.85}.net b{font-size:25px}
+label{display:block;font-size:12px;color:var(--mut);margin-bottom:3px}input,select{width:100%;font:inherit;color:var(--tx);background:var(--inp);border:1px solid var(--bd);border-radius:9px;padding:10px;min-width:0}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:9px}.full{grid-column:1/-1}
+button{font:inherit;border:0;border-radius:10px;padding:11px 13px;background:var(--pri);color:var(--onpri);font-weight:650;cursor:pointer}
+button.sec{background:var(--bg);color:var(--tx);border:1px solid var(--bd)}button.del{background:transparent;color:var(--bad);border:1px solid var(--bad)}
+.item{display:flex;justify-content:space-between;gap:8px;padding:11px 2px;border-bottom:1px solid var(--bd);cursor:pointer}.item:last-child{border-bottom:0}.item small,.note{color:var(--mut)}.item b{white-space:nowrap}.tag{display:inline-block;background:var(--tag);color:var(--tagx);border-radius:8px;padding:2px 8px;font-size:13px;font-weight:650}.note{font-size:12px;margin:7px 0 0}
+summary{cursor:pointer;font-weight:650}.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.actions button{width:100%}
+.status{font-size:12px;color:var(--mut);margin-top:8px}.status.good{color:#15803d}.status.bad{color:var(--bad)}
+@media print{body{background:#fff;color:#111;max-width:none;padding:0}.no-print,button,summary{display:none!important}.card{break-inside:avoid;border:1px solid #bbb}.sum>div{background:#f3f4f6!important;color:#111!important}.sum .net{background:#e5e7eb!important;color:#111!important}.net small{color:#111!important}}
+</style>
+</head>
+<body>
+<h1>🚕 Shift Accounts</h1>
+
+<section class="card">
+ <div class="row no-print" style="margin-bottom:7px">
+  <button class="sec" id="prev" aria-label="Previous period">‹</button>
+  <input type="month" id="month" style="text-align:center">
+  <button class="sec" id="next" aria-label="Next period">›</button>
+ </div>
+ <p class="note" id="range" style="text-align:center;margin:0 0 9px"></p>
+ <div class="sum" id="sum"></div>
+ <p class="note" id="leaves"></p>
+</section>
+
+<section class="card no-print">
+ <b id="ftitle">New Shift</b>
+ <div class="g" style="margin-top:9px">
+  <div><label for="f_date">Date</label><input type="date" id="f_date"></div>
+  <div><label for="f_type">Day Type</label><select id="f_type"><option value="work">Working Shift</option><option value="standby">Standby</option><option value="sick">Sick Leave</option></select></div>
+ </div>
+ <div class="g" id="fields" style="margin-top:9px">
+  <div><label for="f_total">Total Amount (AED)</label><input type="number" inputmode="decimal" step="any" id="f_total"></div>
+  <div><label for="f_careem">Careem Paid (AED)</label><input type="number" inputmode="decimal" step="any" id="f_careem"></div>
+  <div><label for="f_trips">Shift Trips</label><input type="number" inputmode="numeric" id="f_trips"></div>
+  <div><label for="f_air">Airport Trips</label><input type="number" inputmode="numeric" id="f_air"></div>
+  <div><label for="f_peak">Peak Bookings</label><input type="number" inputmode="numeric" id="f_peak"></div>
+  <div><label for="f_non">Non-Peak Bookings</label><input type="number" inputmode="numeric" id="f_non"></div>
+  <div><label for="f_salik">Salik (AED)</label><input type="number" inputmode="decimal" step="any" id="f_salik"></div>
+  <div><label for="f_hired">Hired KM</label><input type="number" inputmode="decimal" step="any" id="f_hired"></div>
+  <div><label for="f_vac">Vacant KM</label><input type="number" inputmode="decimal" step="any" id="f_vac"></div>
+ </div>
+ <p class="note" id="preview"></p>
+ <div class="row" style="margin-top:11px">
+  <button id="save" style="flex:1">Save Shift</button><button class="sec" id="clear">New</button><button class="del" id="del" hidden>Delete</button>
+ </div>
+</section>
+
+<section class="card">
+ <b>Shifts in This Period</b><div id="list"></div>
+</section>
+
+<section class="card no-print">
+ <details>
+  <summary>Rate Settings</summary>
+  <div class="g" style="margin-top:9px">
+   <div><label for="r_trip">Per Trip (AED)</label><input type="number" step="any" id="r_trip"></div>
+   <div><label for="r_peak">Per Peak Booking (AED)</label><input type="number" step="any" id="r_peak"></div>
+   <div><label for="r_non">Per Non-Peak Booking (AED)</label><input type="number" step="any" id="r_non"></div>
+   <div><label for="r_air">Per Airport Trip (AED)</label><input type="number" step="any" id="r_air"></div>
+   <div><label for="r_km">Per Hired KM (AED)</label><input type="number" step="any" id="r_km"></div>
+   <div style="align-self:end"><button id="r_save" style="width:100%">Save Rates</button></div>
+  </div>
+  <p class="note">New rates apply only to shifts saved from now on. Existing shifts keep their saved rates.</p>
+ </details>
+</section>
+
+<section class="card no-print">
+ <b>Data & Reports</b>
+ <div class="actions" style="margin-top:10px">
+  <button id="backup">Export Backup</button>
+  <button class="sec" id="restoreBtn">Restore Backup</button>
+  <button class="sec" id="pdf">Print / Save PDF</button>
+  <button class="sec" id="csv">Export CSV</button>
+ </div>
+ <input type="file" id="restoreFile" accept=".json,application/json" hidden>
+ <p class="note">Your records are stored on this device in this browser. Export a backup regularly, especially before clearing browser data or changing phones.</p>
+ <p class="status" id="status" role="status" aria-live="polite"></p>
+</section>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const STORE_KEY = 'shift-hisab-v2';
+const LEGACY_KEY = 'shift-hisab-v1';
+const DEFAULT_RATES = {trip:2, peak:8, nonpeak:4, airport:20, km:0.65};
+let entries = {}, rates = {...DEFAULT_RATES}, month = cycleMonth(today()), editing = null;
+
+function pad(n){return String(n).padStart(2,'0')}
+function today(){const d=new Date();return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`}
+function cycleMonth(date){let [y,m,day]=date.split('-').map(Number);if(day<21){m--;if(m<1){m=12;y--}}return `${y}-${pad(m)}`}
+function num(v){const x=Number.parseFloat(v);return Number.isFinite(x)?x:0}
+function money(x){return (Math.round((x+Number.EPSILON)*100)/100).toFixed(2)}
+function commissionRate(net){const bands=[[800,38],[650,37],[535,36],[420,35],[395,32.5],[370,30],[340,27.5],[315,25],[290,22.5],[265,20],[240,17.5],[215,15],[190,12.5],[165,10],[140,7.5],[95,5]];for(const [limit,rate] of bands)if(net>=limit)return rate;return 0}
+function ratesFor(r={}){return {trip:r.trip??rates.trip,peak:r.peak??r.book??rates.peak,nonpeak:r.nonpeak??rates.nonpeak,airport:r.airport??rates.airport,km:r.km??rates.km}}
+function calculate(e){const r=ratesFor(e.r||rates);const trip=(e.trips||0)*r.trip;const booking=((e.peak||0)+(e.book||0))*r.peak+(e.nonpeak||0)*r.nonpeak+(e.airport||0)*r.airport;const km=(e.hired||0)*r.km;return {trip,booking,km,net:(e.total||0)+(e.careem||0)-trip-booking-km-(e.salik||0)}}
+function saveLocal(){localStorage.setItem(STORE_KEY,JSON.stringify({version:2,entries,rates,updatedAt:new Date().toISOString()}))}
+function loadLocal(){
+ try{
+  let raw=localStorage.getItem(STORE_KEY);
+  if(!raw){raw=localStorage.getItem(LEGACY_KEY);if(raw){const old=JSON.parse(raw);entries=old.entries||{};rates={...DEFAULT_RATES,...old.rates};saveLocal();return}}
+  if(raw){const data=JSON.parse(raw);entries=data.entries||{};rates={...DEFAULT_RATES,...data.rates}}
+ }catch(err){setStatus('Could not read saved data. Restore a backup if available.','bad')}
+}
+function setStatus(message,type=''){const el=$('status');el.textContent=message;el.className='status '+type}
+function leaveLabel(v){return v==='sick'?'Sick Leave':'Standby'}
+function render(){
+ $('month').value=month;
+ const [y,m]=month.split('-').map(Number),next=new Date(y,m,1);
+ $('range').textContent=`21/${pad(m)}/${y} → 20/${pad(next.getMonth()+1)}/${next.getFullYear()}`;
+ const keys=Object.keys(entries).filter(k=>cycleMonth(k)===month).sort().reverse();
+ const totals={total:0,net:0,commission:0,hired:0,vacant:0};let working=0;const leaves={standby:0,sick:0};
+ for(const key of keys){const e=entries[key];if(e.leave){leaves[e.leave]=(leaves[e.leave]||0)+1;continue}const c=calculate(e);working++;totals.total+=e.total||0;totals.net+=c.net;totals.commission+=c.net*commissionRate(c.net)/100;totals.hired+=e.hired||0;totals.vacant+=e.vac||0}
+ const avg=working?totals.net/working:0;
+ $('sum').innerHTML=`<div class="net"><small>Total Net for the Period</small><b>${money(totals.net)} AED</b></div>
+ <div><small>Commission Rate on Average Daily Net</small><b>${commissionRate(avg)}%</b></div>
+ <div><small>Total Commission (AED)</small><b>${money(totals.commission)}</b></div>
+ <div><small>Working Days</small><b>${working}</b></div>
+ <div><small>Average Daily Net</small><b>${money(avg)}</b></div>
+ <div><small>Total Amount (AED)</small><b>${money(totals.total)}</b></div>
+ <div><small>Hired / Vacant KM</small><b>${money(totals.hired)} / ${money(totals.vacant)}</b></div>`;
+ $('leaves').textContent=`Not counted: Standby ${leaves.standby||0} day(s), Sick Leave ${leaves.sick||0} day(s)`;
+ $('list').innerHTML=keys.length?keys.map(k=>{const e=entries[k],date=`${k.slice(8,10)}/${k.slice(5,7)}`;if(e.leave)return `<div class="item" data-date="${k}"><div><b>${date}</b><br><small>Day Off</small></div><span class="tag">${leaveLabel(e.leave)}</span></div>`;const c=calculate(e);return `<div class="item" data-date="${k}"><div><b>${date}</b><br><small>Amount ${money(e.total||0)} · Salik ${money(e.salik||0)} · ${money(e.hired||0)} KM</small></div><div style="text-align:right"><b>${money(c.net)}</b><br><small>${commissionRate(c.net)}%</small></div></div>`}).join(''):'<p class="note">No shifts in this period.</p>';
+ $('r_trip').value=rates.trip;$('r_peak').value=rates.peak;$('r_non').value=rates.nonpeak;$('r_air').value=rates.airport;$('r_km').value=rates.km;
+ preview();
+}
+const FORM_IDS=['f_total','f_careem','f_trips','f_air','f_peak','f_non','f_salik','f_hired','f_vac'];
+function readForm(){return {total:num($('f_total').value),careem:num($('f_careem').value),trips:num($('f_trips').value),airport:num($('f_air').value),peak:num($('f_peak').value),nonpeak:num($('f_non').value),salik:num($('f_salik').value),hired:num($('f_hired').value),vac:num($('f_vac').value)}}
+function preview(){if($('f_type').value!=='work'){$('preview').textContent='Day off: not counted in working days or averages.';return}const e=readForm();if(editing&&entries[editing]?.r)e.r=entries[editing].r;const c=calculate(e);$('preview').textContent=`Estimated Net: ${money(c.net)} AED · ${commissionRate(c.net)}% commission (Trip ${money(c.trip)} + Bookings/Airport ${money(c.booking)} + KM ${money(c.km)} + Salik ${money(e.salik)} deducted)`}
+function toggleType(){$('fields').hidden=$('f_type').value!=='work';preview()}
+function resetForm(){editing=null;$('ftitle').textContent='New Shift';$('del').hidden=true;$('f_date').value=today();$('f_type').value='work';FORM_IDS.forEach(id=>$(id).value='');toggleType()}
+function setMonth(v){month=v;render()}
+function moveMonth(delta){const [y,m]=month.split('-').map(Number),d=new Date(y,m-1+delta,1);setMonth(`${d.getFullYear()}-${pad(d.getMonth()+1)}`)}
+function saveEntry(){const date=$('f_date').value;if(!date){alert('Please select a date.');return}const type=$('f_type').value;let e;if(type!=='work')e={leave:type};else{e=readForm();e.r=(editing===date&&entries[date]?.r)?ratesFor(entries[date].r):{...rates}}entries[date]=e;month=cycleMonth(date);try{saveLocal();resetForm();render();setStatus('Shift saved on this device.','good')}catch(err){setStatus('Could not save. Your browser storage may be full or disabled.','bad')}}
+function deleteEntry(){if(!editing||!confirm('Delete this shift?'))return;delete entries[editing];saveLocal();resetForm();render();setStatus('Shift deleted.','good')}
+function saveRates(){rates={trip:num($('r_trip').value),peak:num($('r_peak').value),nonpeak:num($('r_non').value),airport:num($('r_air').value),km:num($('r_km').value)};saveLocal();render();setStatus('Rates saved. Existing shifts keep their saved rates.','good')}
+function downloadFile(name,content,type){const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500)}
+function exportBackup(){const payload={app:'Shift Accounts',version:2,exportedAt:new Date().toISOString(),entries,rates};downloadFile(`shift-accounts-backup-${today()}.json`,JSON.stringify(payload,null,2),'application/json');setStatus('Backup file exported. Keep it somewhere safe.','good')}
+function restoreBackup(file){const reader=new FileReader();reader.onload=()=>{try{const data=JSON.parse(reader.result);if(!data||typeof data.entries!=='object'||typeof data.rates!=='object')throw new Error('Invalid backup');if(!confirm('Restore this backup? Current records on this device will be replaced.'))return;entries=data.entries||{};rates={...DEFAULT_RATES,...data.rates};saveLocal();resetForm();render();setStatus('Backup restored successfully.','good')}catch(e){setStatus('That backup file is invalid or damaged.','bad')}};reader.readAsText(file)}
+function exportCSV(){const rows=[['Date','Day Type','Total Amount AED','Careem Paid AED','Shift Trips','Airport Trips','Peak Bookings','Non-Peak Bookings','Salik AED','Hired KM','Vacant KM','Net AED','Commission Rate']];Object.keys(entries).sort().forEach(date=>{const e=entries[date];if(e.leave){rows.push([date,e.leave]);return}const c=calculate(e);rows.push([date,'Work',e.total||0,e.careem||0,e.trips||0,e.airport||0,e.peak||0,e.nonpeak||0,e.salik||0,e.hired||0,e.vac||0,money(c.net),commissionRate(c.net)+'%'])});const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');downloadFile(`shift-accounts-${today()}.csv`,'\ufeff'+csv,'text/csv;charset=utf-8');setStatus('CSV report exported.','good')}
+$('prev').onclick=()=>moveMonth(-1);$('next').onclick=()=>moveMonth(1);$('month').onchange=e=>{if(e.target.value)setMonth(e.target.value)};
+$('save').onclick=saveEntry;$('del').onclick=deleteEntry;$('clear').onclick=resetForm;$('r_save').onclick=saveRates;$('f_type').onchange=toggleType;FORM_IDS.forEach(id=>$(id).oninput=preview);
+$('list').onclick=ev=>{const item=ev.target.closest('.item');if(!item)return;const date=item.dataset.date,e=entries[date];if(!e)return;editing=date;$('ftitle').textContent=`Editing: ${date}`;$('del').hidden=false;$('f_date').value=date;$('f_type').value=e.leave||'work';$('f_total').value=e.total||'';$('f_careem').value=e.careem||'';$('f_trips').value=e.trips||'';$('f_air').value=e.airport||'';$('f_peak').value=((e.peak||0)+(e.book||0))||'';$('f_non').value=e.nonpeak||'';$('f_salik').value=e.salik||'';$('f_hired').value=e.hired||'';$('f_vac').value=e.vac||'';toggleType();window.scrollTo({top:$('ftitle').offsetTop-12,behavior:'smooth'})};
+$('backup').onclick=exportBackup;$('restoreBtn').onclick=()=>$('restoreFile').click();$('restoreFile').onchange=e=>{if(e.target.files[0])restoreBackup(e.target.files[0]);e.target.value=''};$('pdf').onclick=()=>window.print();$('csv').onclick=exportCSV;
+loadLocal();resetForm();render();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script>
+</body>
+</html>
